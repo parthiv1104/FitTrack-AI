@@ -31,7 +31,7 @@ function generateUuid(): string {
 export default function ActiveWorkoutScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const params = useLocalSearchParams<{ title?: string }>();
+  const params = useLocalSearchParams<{ title?: string; repeatSessionId?: string }>();
 
   const [title, setTitle] = useState(params.title || "Strength Session");
   const [startedAt] = useState(() => new Date().toISOString());
@@ -41,6 +41,39 @@ export default function ActiveWorkoutScreen() {
   const [showPicker, setShowPicker] = useState(false);
   const [searchQ, setSearchQ] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loadedRepeat, setLoadedRepeat] = useState(false);
+
+  const repeatId = params.repeatSessionId ? Number(params.repeatSessionId) : null;
+  const repeatQuery = useQuery({
+    queryKey: ["workout-session", repeatId],
+    queryFn: () => workoutsApi.getSession(repeatId!),
+    enabled: Boolean(repeatId),
+  });
+
+  useEffect(() => {
+    if (repeatQuery.data && !loadedRepeat) {
+      setLoadedRepeat(true);
+      setTitle(repeatQuery.data.title);
+      setBlocks(
+        repeatQuery.data.workout_exercises
+          .filter((we) => Boolean(we.exercise_detail))
+          .map((we) => ({
+            exercise: we.exercise_detail!,
+            notes: we.notes || "",
+            previousSummary: we.sets.length
+              ? we.sets.map((s) => `${s.weight_kg}kg×${s.reps}`).join(", ")
+              : null,
+            sets: we.sets.map((s, idx) => ({
+              set_number: idx + 1,
+              weight_kg: Number(s.weight_kg),
+              reps: s.reps,
+              duration_seconds: s.duration_seconds,
+              is_completed: false,
+            })),
+          }))
+      );
+    }
+  }, [repeatQuery.data, loadedRepeat]);
 
   const exercisesQuery = useQuery({
     queryKey: ["exercises", searchQ],

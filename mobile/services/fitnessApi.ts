@@ -66,6 +66,24 @@ export const workoutsApi = {
     const res = await apiClient.get<{ results: WorkoutSession[] }>("/workouts/sessions/");
     return res.data;
   },
+  async getSession(id: number): Promise<WorkoutSession> {
+    const res = await apiClient.get<WorkoutSession>(`/workouts/sessions/${id}/`);
+    return res.data;
+  },
+  async updateSession(
+    id: number,
+    payload: {
+      title?: string;
+      notes?: string;
+      workout_exercises?: WorkoutExercisePayload[];
+    }
+  ): Promise<WorkoutSession> {
+    const res = await apiClient.patch<WorkoutSession>(`/workouts/sessions/${id}/`, payload);
+    return res.data;
+  },
+  async deleteSession(id: number): Promise<void> {
+    await apiClient.delete(`/workouts/sessions/${id}/`);
+  },
   async syncSession(payload: {
     title: string;
     status: "completed" | "in_progress";

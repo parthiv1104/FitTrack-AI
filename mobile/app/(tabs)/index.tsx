@@ -284,13 +284,21 @@ export default function HomeDashboardScreen() {
         </View>
 
         {latestSession ? (
-          <View style={styles.lastSessionBox}>
-            <Text style={styles.lastSessionLabel}>LAST SESSION</Text>
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/workout-detail",
+                params: { id: String(latestSession.id) },
+              })
+            }
+            style={styles.lastSessionBox}
+          >
+            <Text style={styles.lastSessionLabel}>LAST SESSION (TAP TO VIEW / REPEAT)</Text>
             <Text style={styles.lastSessionTitle}>{latestSession.title}</Text>
             <Text style={styles.lastSessionMeta}>
               {latestSession.total_sets} sets • {Number(latestSession.total_volume_kg).toLocaleString()} kg volume
             </Text>
-          </View>
+          </Pressable>
         ) : (
           <Text style={styles.emptySessionText}>
             No workouts logged yet. Tap Start Workout above to log your first session!

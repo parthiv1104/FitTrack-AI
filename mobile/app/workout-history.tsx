@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { ChevronRight, Play } from "lucide-react-native";
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Badge } from "../components/ui/Badge";
 import { Card } from "../components/ui/Card";
@@ -10,6 +12,7 @@ import { workoutsApi } from "../services/fitnessApi";
 import { offlineWorkoutDb } from "../services/offlineDb";
 
 export default function WorkoutHistoryScreen() {
+  const router = useRouter();
   const cloudQuery = useQuery({
     queryKey: ["workout-sessions"],
     queryFn: workoutsApi.listSessions,
@@ -49,17 +52,39 @@ export default function WorkoutHistoryScreen() {
         </Card>
       ) : (
         sessions.map((s) => (
-          <Card key={s.id} style={styles.card}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.title}>{s.title}</Text>
-              <Badge label={s.status} tone="success" />
-            </View>
-            <Text style={styles.meta}>
-              {s.started_at.slice(0, 10)} • {s.total_sets} sets •{" "}
-              {Number(s.total_volume_kg).toLocaleString()} kg volume •{" "}
-              {Math.round(s.duration_seconds / 60)} min
-            </Text>
-          </Card>
+          <Pressable
+            key={s.id}
+            onPress={() =>
+              router.push({ pathname: "/workout-detail", params: { id: String(s.id) } })
+            }
+          >
+            <Card style={styles.card}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.title}>{s.title}</Text>
+                <View style={styles.badges}>
+                  <Badge label={s.status} tone="success" />
+                  <ChevronRight color={COLORS.textMuted} size={16} />
+                </View>
+              </View>
+              <Text style={styles.meta}>
+                {s.started_at.slice(0, 10)} • {s.total_sets} sets •{" "}
+                {Number(s.total_volume_kg).toLocaleString()} kg volume •{" "}
+                {Math.round(s.duration_seconds / 60)} min
+              </Text>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/active-workout",
+                    params: { repeatSessionId: String(s.id) },
+                  })
+                }
+                style={styles.repeatLink}
+              >
+                <Play color={COLORS.primary} size={13} />
+                <Text style={styles.repeatText}>Repeat & Edit Today</Text>
+              </Pressable>
+            </Card>
+          </Pressable>
         ))
       )}
     </ScreenContainer>
@@ -81,7 +106,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 4,
   },
-  title: { color: COLORS.textPrimary, fontSize: 16, fontWeight: "700" },
+  title: { color: COLORS.textPrimary, fontSize: 16, fontWeight: "700", flex: 1 },
+  badges: { flexDirection: "row", alignItems: "center", gap: 6 },
   meta: { color: COLORS.textSecondary, fontSize: 12 },
+  repeatLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 10,
+    alignSelf: "flex-start",
+  },
+  repeatText: { color: COLORS.primary, fontSize: 12, fontWeight: "700" },
   empty: { color: COLORS.textSecondary, fontSize: 13 },
 });

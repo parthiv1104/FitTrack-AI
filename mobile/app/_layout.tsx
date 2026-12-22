@@ -88,6 +88,7 @@ export default function RootLayout() {
           <Stack.Screen name="active-workout" options={{ ...headerScreenOptions, title: "Active Workout" }} />
           <Stack.Screen name="exercise-library" options={{ ...headerScreenOptions, title: "Exercise Library" }} />
           <Stack.Screen name="workout-history" options={{ ...headerScreenOptions, title: "Workout History" }} />
+          <Stack.Screen name="workout-detail" options={{ ...headerScreenOptions, title: "Workout Details" }} />
           <Stack.Screen name="food-search" options={{ ...headerScreenOptions, title: "Add Food & Meals" }} />
           <Stack.Screen name="body-measurements" options={{ ...headerScreenOptions, title: "Body Measurements" }} />
           <Stack.Screen name="progress-photos" options={{ ...headerScreenOptions, title: "Progress Photos" }} />

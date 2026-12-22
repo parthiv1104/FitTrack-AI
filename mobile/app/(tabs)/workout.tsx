@@ -25,6 +25,11 @@ export default function WorkoutTabScreen() {
     queryFn: workoutsApi.listPlans,
   });
 
+  const sessionsQuery = useQuery({
+    queryKey: ["workout-sessions"],
+    queryFn: workoutsApi.listSessions,
+  });
+
   const exercisesQuery = useQuery({
     queryKey: ["exercises"],
     queryFn: () => exercisesApi.list(),
@@ -98,6 +103,48 @@ export default function WorkoutTabScreen() {
           <Text style={styles.navCardSub}>Cloud & SQLite logs</Text>
         </Pressable>
       </View>
+
+      {/* Recent Sessions (1-Tap Repeat & Edit) */}
+      {(sessionsQuery.data?.results?.length ?? 0) > 0 ? (
+        <View style={{ marginBottom: SPACING.xl }}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.titleWithIcon}>
+              <History color={COLORS.primary} size={18} />
+              <Text style={styles.sectionTitle}>Recent Workouts (Tap to Repeat)</Text>
+            </View>
+          </View>
+          {(sessionsQuery.data?.results ?? []).slice(0, 3).map((sess) => (
+            <Card key={sess.id} style={styles.card}>
+              <View style={styles.schedRow}>
+                <Pressable
+                  style={{ flex: 1 }}
+                  onPress={() =>
+                    router.push({ pathname: "/workout-detail", params: { id: String(sess.id) } })
+                  }
+                >
+                  <Text style={styles.schedTitle}>{sess.title}</Text>
+                  <Text style={styles.schedSub}>
+                    {sess.started_at.slice(0, 10)} • {sess.total_sets} sets •{" "}
+                    {Number(sess.total_volume_kg).toLocaleString()} kg
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() =>
+                    router.push({
+                      pathname: "/active-workout",
+                      params: { repeatSessionId: String(sess.id) },
+                    })
+                  }
+                  style={styles.startMiniBtn}
+                >
+                  <Zap color={COLORS.background} size={14} />
+                  <Text style={styles.startMiniText}>Repeat</Text>
+                </Pressable>
+              </View>
+            </Card>
+          ))}
+        </View>
+      ) : null}
 
       {/* Workout Plans */}
       <View style={styles.sectionHeader}>
